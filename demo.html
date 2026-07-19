@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clientbase — demo</title>
+<style>
+  :root { --ember:#EB5612; --ink:#1c1917; --mut:#78716c; --line:#e7e5e4; --bg:#fafaf9; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:-apple-system,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#fff; border-bottom:1px solid var(--line); }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+  .bar { display:flex; align-items:center; gap:32px; padding:16px 0; }
+  .logo { font-size:20px; font-weight:800; }
+  .logo span { color:var(--ember); }
+  nav { display:flex; gap:8px; }
+  nav button { border:none; background:none; font:inherit; font-size:14px; font-weight:600; color:var(--mut); padding:8px 12px; border-radius:8px; cursor:pointer; }
+  nav button.on { color:#fff; background:var(--ember); }
+  main { max-width:1080px; margin:0 auto; padding:32px 24px; }
+  h1 { font-size:24px; margin-bottom:4px; }
+  .sub { font-size:13px; color:var(--mut); margin-bottom:24px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; margin-bottom:28px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:0 1px 3px rgba(28,25,23,.05); }
+  .card .n { font-size:30px; font-weight:800; color:var(--ember); }
+  .card .l { font-size:11px; color:var(--mut); margin-top:4px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; font-size:14px; }
+  th { text-align:left; font-size:11px; color:var(--mut); padding:10px 14px; border-bottom:1px solid var(--line); background:#fff; }
+  td { padding:10px 14px; border-bottom:1px solid #f5f5f4; }
+  tr:last-child td { border-bottom:none; }
+  .co { font-weight:600; }
+  .site { font-size:12px; color:var(--ember); }
+  .pill { display:inline-block; font-size:11px; font-weight:600; padding:3px 9px; border-radius:99px; }
+  .s-new{background:#f5f5f4;color:#57534e} .s-sent{background:#eff6ff;color:#1d4ed8}
+  .s-delivered{background:#eff6ff;color:#1d4ed8} .s-opened{background:#fffbeb;color:#b45309}
+  .s-clicked{background:#fff7ed;color:#c2410c} .s-replied{background:#f0fdf4;color:#15803d}
+  .s-won{background:#dcfce7;color:#166534} .s-bounced{background:#fef2f2;color:#dc2626}
+  .s-unsubscribed{background:#fef2f2;color:#dc2626}
+  .btn { background:var(--ember); color:#fff; border:none; font:inherit; font-size:14px; font-weight:700; padding:11px 20px; border-radius:10px; cursor:pointer; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .tick { text-align:center; color:#16a34a; font-weight:700; }
+  .dot { text-align:center; color:#d6d3d1; }
+  .flex { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  .email-preview { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; font-size:14px; line-height:1.65; max-width:640px; }
+  .email-preview .subj { font-weight:700; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:16px; }
+  .wp-btn { display:inline-block; background:var(--ember); color:#fff; padding:11px 20px; border-radius:8px; text-decoration:none; font-weight:600; margin:8px 0; }
+  .foot { font-size:11px; color:var(--mut); border-top:1px solid var(--line); margin-top:20px; padding-top:10px; line-height:1.6; }
+  .feed { background:#fff; border:1px solid var(--line); border-radius:14px; }
+  .feed div { display:flex; justify-content:space-between; padding:10px 14px; border-bottom:1px solid #f5f5f4; font-size:13px; }
+  .feed div:last-child { border-bottom:none; }
+  .feed .t { color:#a8a29e; font-size:12px; }
+  .note { font-size:12px; color:var(--mut); background:#fff7ed; border:1px solid #fed7aa; padding:10px 14px; border-radius:10px; margin-bottom:20px; }
+  section { display:none; } section.on { display:block; }
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo">Client<span>base</span></div>
+  <nav>
+    <button class="on" data-t="funnel">Funnel</button>
+    <button data-t="leads">Leads</button>
+    <button data-t="campaign">Campaign</button>
+    <button data-t="email">Email preview</button>
+  </nav>
+  <div style="margin-left:auto;font-size:11px;color:#a8a29e">DEMO · sample data, nothing is sent</div>
+</div></header>
+<main>
+
+<section id="funnel" class="on">
+  <h1>Sales funnel</h1>
+  <div class="sub">12 leads in the base · Auckland engineering &amp; fabrication</div>
+  <div class="cards" id="funnelCards"></div>
+  <h3 style="font-size:15px;margin-bottom:10px">Latest signals</h3>
+  <div class="feed" id="feed"></div>
+</section>
+
+<section id="leads">
+  <div class="flex">
+    <div><h1>Leads</h1><div class="sub" id="leadSub"></div></div>
+    <button class="btn" onclick="alert('In the real app this searches Google Places for your segment + zone, then crawls each business website for a published contact email.')">Find leads</button>
+  </div>
+  <table><thead><tr><th>Company</th><th>Email</th><th>Phone</th><th>Zone</th><th>Status</th></tr></thead>
+  <tbody id="leadRows"></tbody></table>
+</section>
+
+<section id="campaign">
+  <div class="flex">
+    <div>
+      <h1>Auckland engineering — whitepaper #1</h1>
+      <div class="sub">“How Auckland workshops win back 6 admin hours a week”</div>
+    </div>
+    <button class="btn" id="sendBtn" onclick="simulateSend()">Send to 4 leads</button>
+  </div>
+  <div class="note">Demo: “Send” simulates the funnel — watch delivered → opened → clicked → replied light up over a few seconds, exactly as the real tracking (pixel, tracked link, webhook) would report it.</div>
+  <div class="cards" id="campCards"></div>
+  <table><thead><tr><th>Lead</th><th style="text-align:center">Sent</th><th style="text-align:center">Delivered</th><th style="text-align:center">Opened</th><th style="text-align:center">Clicked</th><th style="text-align:center">Replied</th></tr></thead>
+  <tbody id="grid"></tbody></table>
+</section>
+
+<section id="email">
+  <h1>What the prospect receives</h1>
+  <div class="sub">Personalised per lead · pixel + tracked link + compliant footer appended automatically</div>
+  <div class="email-preview">
+    <div class="subj">How Auckland workshops win back 6 admin hours a week</div>
+    <p>Hi there,</p>
+    <p>I noticed <b>Harbour Steel Fabrication</b> runs a busy workshop — so you'll know the pain of quoting at night, chasing job sheets, and stock that never matches the shelf.</p>
+    <p>We built <b>WorkshopMax</b> to fix exactly that: quotes, jobs, time, stock and invoicing in one place, with a field app your team will actually use — barcode scanning, receipt capture, travel tracking, one-tap client texts.</p>
+    <p>We've put together a short whitepaper on what workshops like yours save in admin hours per week. It's a 5-minute read:</p>
+    <p><a class="wp-btn" onclick="alert('Tracked link: records the click, then redirects to your whitepaper PDF.');return false" href="#">Read the whitepaper</a></p>
+    <p>If it resonates, just reply — happy to show you around.</p>
+    <p>Cheers,<br>Dave<br>WorkshopMax</p>
+    <div class="foot">
+      You're receiving this because your business contact details are published publicly.
+      WorkshopMax, Albany, Auckland 0632, New Zealand<br>
+      <a href="#" onclick="alert('One-click unsubscribe: adds the address to the suppression list — never emailed again.');return false" style="color:#78716c">Unsubscribe</a> — one click, no questions.
+      <span style="opacity:.4">▪</span> <!-- the 1×1 tracking pixel lives here -->
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+const LEADS = [
+  ["Harbour Steel Fabrication","info@harboursteel.co.nz","09 415 2200","Albany"],
+  ["Kaipara Farm Machinery","sales@kaiparafm.co.nz","09 431 8877","Ruawai"],
+  ["Northside Engineering","office@northsideeng.co.nz","09 443 1050","Wairau Valley"],
+  ["Precision CNC Ltd","hello@precisioncnc.nz","09 274 6633","East Tāmaki"],
+  ["Westgate Hydraulics","info@westgatehyd.co.nz","09 831 2244",'Westgate'],
+  ["Silverdale Marine Engineering","admin@silverdalemarine.co.nz","09 426 7011","Silverdale"],
+  ["Apex Sheetmetal","enquiries@apexsheet.co.nz","09 262 3399","Wiri"],
+  ["Coatesville Ag Services",null,"09 415 9021","Coatesville"],
+  ["Titan Welding & Fab","info@titanwf.co.nz","09 279 4455","Papatoetoe"],
+  ["Gulf Stainless","sales@gulfstainless.co.nz","09 579 8822","Penrose"],
+  ["Rodney Diesel Services",null,"09 425 7788","Warkworth"],
+  ["Beacon Toolmaking","office@beacontool.co.nz","09 634 1177","Onehunga"],
+];
+// status per lead (demo starting state)
+let status = ["clicked","replied","opened","sent","new","new","won","new","delivered","new","new","bounced"];
+const FUNNEL = [["new","New leads"],["sent","Sent"],["delivered","Delivered"],["opened","Opened"],["clicked","Clicked"],["replied","Replied"],["won","Won 🎉"]];
+let feed = [
+  ["replied · Kaipara Farm Machinery","9:02 am"],
+  ["clicked · Harbour Steel Fabrication","8:47 am"],
+  ["opened · Northside Engineering","8:31 am"],
+  ["won · Apex Sheetmetal","yesterday"],
+  ["bounced · Beacon Toolmaking","yesterday"],
+];
+// campaign grid rows: [leadIdx, d,o,c,r]
+let grid = [[0,1,1,1,0],[1,1,1,1,1],[2,1,1,0,0],[3,0,0,0,0]];
+const PEND = [4,5,7,9]; // leads the Send button will add
+
+function pill(s){ return `<span class="pill s-${s}">${s}</span>`; }
+function render(){
+  document.getElementById("funnelCards").innerHTML = FUNNEL.map(([k,l]) =>
+    `<div class="card"><div class="n">${k==="new" ? (18367).toLocaleString() : status.filter(s=>s===k).length}</div><div class="l">${l}</div></div>`).join("");
+  document.getElementById("feed").innerHTML = feed.slice(0,8).map(([e,t]) =>
+    `<div><span><b>${e.split(" · ")[0]}</b> · ${e.split(" · ")[1]}</span><span class="t">${t}</span></div>`).join("");
+  document.getElementById("leadSub").textContent =
+    `${LEADS.length} found · ${LEADS.filter(l=>l[1]).length} with a public email (only those can be emailed)`;
+  document.getElementById("leadRows").innerHTML = LEADS.map((l,i)=>`
+    <tr><td><div class="co">${l[0]}</div><div class="site">${l[1]?l[1].split("@")[1]:""}</div></td>
+    <td>${l[1] ?? "<span style='color:#d6d3d1'>—</span>"}</td><td style="color:#78716c">${l[2]}</td>
+    <td style="color:#78716c">${l[3]}</td><td>${pill(status[i])}</td></tr>`).join("");
+  const t = (v)=> v ? `<td class="tick">✓</td>` : `<td class="dot">·</td>`;
+  document.getElementById("grid").innerHTML = grid.map(([i,d,o,c,r])=>`
+    <tr><td><div class="co">${LEADS[i][0]}</div><div style="font-size:12px;color:#78716c">${LEADS[i][1]}</div></td>
+    <td class="tick">✓</td>${t(d)}${t(o)}${t(c)}${t(r)}</tr>`).join("");
+  const cnt = (n)=> grid.filter(g=>g[n]).length;
+  document.getElementById("campCards").innerHTML = [
+    ["Sent",grid.length],["Delivered",cnt(1)],["Opened",cnt(2)],["Clicked",cnt(3)],["Replied",cnt(4)]
+  ].map(([l,v])=>`<div class="card"><div class="n">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+function now(){ return new Date().toLocaleTimeString("en-NZ",{hour:"numeric",minute:"2-digit"}); }
+function simulateSend(){
+  const btn = document.getElementById("sendBtn");
+  btn.disabled = true; btn.textContent = "Sending…";
+  PEND.forEach((li,k)=>{
+    setTimeout(()=>{ grid.push([li,0,0,0,0]); status[li]="sent"; feed.unshift([`sent · ${LEADS[li][0]}`, now()]); render(); }, 500+k*400);
+    setTimeout(()=>{ const g=grid.find(g=>g[0]===li); g[1]=1; status[li]="delivered"; feed.unshift([`delivered · ${LEADS[li][0]}`, now()]); render(); }, 2400+k*500);
+  });
+  // a believable funnel: 3 open, 2 click, 1 replies
+  const opens=[4,5,9], clicks=[4,9], reply=9;
+  opens.forEach((li,k)=> setTimeout(()=>{ const g=grid.find(g=>g[0]===li); g[2]=1; status[li]="opened"; feed.unshift([`opened · ${LEADS[li][0]}`, now()]); render(); }, 5200+k*900));
+  clicks.forEach((li,k)=> setTimeout(()=>{ const g=grid.find(g=>g[0]===li); g[3]=1; status[li]="clicked"; feed.unshift([`clicked · ${LEADS[li][0]}`, now()]); render(); }, 8200+k*1100));
+  setTimeout(()=>{ const g=grid.find(g=>g[0]===reply); g[4]=1; status[reply]="replied"; feed.unshift([`replied · ${LEADS[reply][0]}`, now()]); render();
+    btn.textContent="Sent ✓"; }, 11500);
+}
+document.querySelectorAll("nav button").forEach(b=> b.onclick = ()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); document.getElementById(b.dataset.t).classList.add("on");
+});
+render();
+</script>
+</body>
+</html>
